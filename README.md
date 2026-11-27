@@ -127,3 +127,20 @@ first reply for that round rather than blocking ticket creation).
 - File attachments on tickets
 - RAG over a knowledge base so the bot can answer product-specific questions accurately
 - Analytics dashboard (bot resolution rate, avg time-to-escalation, tickets by category, agent load)
+
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["Frontend (React + Vite)<br/>Pages, AuthContext, api.js"] -->|HTTP + JWT header| B
+    subgraph B["Backend (FastAPI)"]
+        C["Auth<br/>JWT, bcrypt, roles"]
+        D["Ticket routes<br/>Tickets and messages"]
+        E["Bot logic<br/>Escalation and 3-try cap"]
+        F["AI module (ai.py)<br/>Categorize, reply, draft, summarize"]
+        E --> F
+    end
+    D -->|SQLAlchemy| G[("Database (SQLite)<br/>users, tickets, ticket_messages")]
+    F -->|HTTPS API call| H["Claude API<br/>or mock mode"]
+```
